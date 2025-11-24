@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Sederhana - Hindari Musuh</title>
+
+<style>
+    body { 
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        height: 100vh; 
+        background: #222; 
+        color: white;
+        font-family: Arial;
+    }
+
+    #gameArea {
+        width: 400px;
+        height: 400px;
+        background: #333;
+        position: relative;
+        overflow: hidden;
+        border: 3px solid white;
+    }
+
+    #player {
+        width: 30px;
+        height: 30px;
+        background: #4caf50;
+        position: absolute;
+        left: 180px;
+        top: 350px;
+    }
+
+    #enemy {
+        width: 30px;
+        height: 30px;
+        background: #e53935;
+        position: absolute;
+        top: 0px;
+        left: 180px;
+    }
+
+    #status {
+        margin-top: 20px;
+        text-align: center;
+    }
+</style>
+</head>
+
+<body>
+
+<div>
+    <div id="gameArea">
+        <div id="player"></div>
+        <div id="enemy"></div>
+    </div>
+    <div id="status">Gunakan tombol panah untuk bergerak!</div>
+</div>
+
+<script>
+    const player = document.getElementById("player");
+    const enemy = document.getElementById("enemy");
+    const statusText = document.getElementById("status");
+    const speed = 10;
+
+    let playerX = 180, playerY = 350;
+    let enemyX = Math.random() * 370;
+    let enemyY = 0;
+    let gameOver = false;
+
+    document.addEventListener("keydown", (e) => {
+        if (gameOver) return;
+
+        if (e.key === "ArrowLeft" && playerX > 0) playerX -= speed;
+        if (e.key === "ArrowRight" && playerX < 370) playerX += speed;
+        if (e.key === "ArrowUp" && playerY > 0) playerY -= speed;
+        if (e.key === "ArrowDown" && playerY < 370) playerY += speed;
+
+        player.style.left = playerX + "px";
+        player.style.top = playerY + "px";
+    });
+
+    function updateEnemy() {
+        if (gameOver) return;
+
+        enemyY += 5;
+        enemy.style.top = enemyY + "px";
+
+        // Reset musuh, turun dari atas
+        if (enemyY > 400) {
+            enemyY = 0;
+            enemyX = Math.random() * 370;
+            enemy.style.left = enemyX + "px";
+        }
+
+        // Deteksi tabrakan
+        if (
+            Math.abs(playerX - enemyX) < 30 &&
+            Math.abs(playerY - enemyY) < 30
+        ) {
+            gameOver = true;
+            statusText.innerHTML = "💥 GAME OVER! Refresh untuk bermain lagi.";
+        }
+
+        requestAnimationFrame(updateEnemy);
+    }
+
+    updateEnemy();
+</script>
+
+</body>
+</html>
